@@ -337,7 +337,7 @@ GEM
       descendants_tracker (~> 0.0, >= 0.0.3)
     waitutil (0.2.1)
     webrick (1.9.2)
-    xcop (0.11.2)
+    xcop (0.11.3)
       differ (~> 0.1.2)
       nokogiri (~> 1.8)
       rainbow (~> 3.0)
