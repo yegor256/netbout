@@ -159,7 +159,8 @@ class Nb::Query
 
   # ABSENT or PRESENT
   class Prabsent
-    def initialize(present, tag)
+    def initialize(present, tag, joined: false)
+      @joined = joined
       @present = present
       @tag = tag
     end
@@ -173,7 +174,7 @@ class Nb::Query
     end
 
     def to_sql(params)
-      @tag.to_prabsent(@present, params)
+      @tag.to_prabsent(@present, params, joined: @joined)
     end
   end
 
@@ -237,7 +238,8 @@ class Nb::Query
         if @left.attr?
           eq
         else
-          And.new([Prabsent.new(true, @left), eq])
+          # Tag equality must compare the name and value on the same joined row.
+          And.new([Prabsent.new(true, @left, joined: true), eq])
         end
       when '=~'
         Contains.new(@left, @right)
@@ -299,25 +301,16 @@ class Nb::Query
       end
     end
 
-    def to_prabsent(present, params)
+    def to_prabsent(present, params, joined: false)
       params << @name
       name = "$#{params.length}"
       if present
-        head = if @prefix == '#'
-          "tag.name=#{name}"
-        elsif @prefix == '$'
-          "flag.name=#{name}"
-        else
-          raise Nb::Urror, "Can't use prabsent on '#{@name}' attribute"
+        if @prefix == '#'
+          return "(tag.name=#{name} AND tag.bout IS NOT NULL)" if joined
+          return "EXISTS (SELECT 1 FROM tag AS t WHERE t.bout=bout.id AND t.name=#{name})"
         end
-        tail = if @prefix == '#'
-          'tag.bout IS NOT NULL'
-        elsif @prefix == '$'
-          'flag.message IS NOT NULL'
-        else
-          raise Nb::Urror, "Can't use prabsent on '#{@name}' attribute"
-        end
-        return "(#{head} AND #{tail})"
+        return "EXISTS (SELECT 1 FROM flag AS f WHERE f.message=message.id AND f.name=#{name})" if @prefix == '$'
+        raise Nb::Urror, "Can't use prabsent on '#{@name}' attribute"
       end
       if @prefix == '#'
         "(SELECT COUNT(*) FROM tag AS t WHERE t.bout=bout.id AND t.name=#{name}) = 0"
