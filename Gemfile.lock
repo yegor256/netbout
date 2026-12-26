@@ -171,10 +171,10 @@ GEM
     pp (0.6.4)
       prettyprint
     prettyprint (0.2.1)
-    prism (2.1.0-arm64-darwin)
-    prism (2.1.0-x64-mingw-ucrt)
-    prism (2.1.0-x86_64-darwin)
-    prism (2.1.0-x86_64-linux-gnu)
+    prism (2.3.0-arm64-darwin)
+    prism (2.3.0-x64-mingw-ucrt)
+    prism (2.3.0-x86_64-darwin)
+    prism (2.3.0-x86_64-linux-gnu)
     qbash (0.8.4)
       backtrace (> 0)
       elapsed (> 0)
@@ -227,7 +227,7 @@ GEM
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
       tsort
-    regexp_parser (2.13.4)
+    regexp_parser (2.14.0)
     relative_time (1.1.0)
       i18n
     reline (0.8.0)
@@ -268,7 +268,7 @@ GEM
       parser (>= 3.3.7.2)
       prism (>= 1.7)
       racc
-    rubocop-minitest (0.41.0)
+    rubocop-minitest (0.42.0)
       lint_roller (~> 1.1)
       rubocop (>= 1.89.0, < 2.0)
       rubocop-ast (>= 1.38.0, < 2.0)
