@@ -22,4 +22,9 @@ class Nb::MessagesTest < Minitest::Test
     m2 = human.messages.take(m1.id)
     assert_predicate(m2, :exists?)
   end
+
+  def test_rejects_missing_message
+    human = Nb::Humans.new(test_pgsql).take(test_name).create
+    assert_raises(Nb::Messages::MessageNotFound) { human.messages.take(0) }
+  end
 end
