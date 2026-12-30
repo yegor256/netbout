@@ -42,7 +42,7 @@ Pgtk::LiquibaseTask.new(:liquibase) do |t|
   t.master = 'liquibase/master.xml'
   t.yaml = ['target/pgsql-config.yml', 'config.yml']
   t.postgresql = '42.7.15'
-  t.liquibase = '5.0.4'
+  t.liquibase = '5.0.5'
 end
 
 require 'xcop/rake_task'
