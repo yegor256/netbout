@@ -8,6 +8,7 @@ require_relative 'test__helper'
 require_relative '../objects/nb'
 require_relative '../objects/humans'
 require_relative '../objects/bouts'
+require_relative '../objects/messages'
 
 # Test of Messages.
 # Author:: Yegor Bugayenko (yegor256@gmail.com)
