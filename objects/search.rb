@@ -22,14 +22,24 @@ class Nb::Search
   end
 
   def to_a
-    array = []
-    each do |m|
-      array << m
-    end
-    array
+    messages(@limit)
   end
 
-  def each
+  def each(&block)
+    to_a.each(&block)
+  end
+
+  def page
+    return [to_a, false] unless @limit.positive?
+    rows = messages(@limit + 1)
+    more = rows.size > @limit
+    rows.pop if more
+    [rows, more]
+  end
+
+  private
+
+  def messages(limit)
     require_relative 'message'
     pred, params = @query.compile([@identity.identity])
     pred = "AND #{pred}" unless pred.empty?
@@ -44,11 +54,11 @@ class Nb::Search
       'GROUP BY message.id',
       'ORDER BY message.created DESC',
       "OFFSET #{@offset}",
-      "LIMIT #{@limit}"
+      "LIMIT #{limit}"
     ].join(' ')
-    @pgsql.exec(q, params).each do |row|
+    @pgsql.exec(q, params).map do |row|
       id = row['id'].to_i
-      yield Nb::Message.new(@pgsql, @identity, id)
+      Nb::Message.new(@pgsql, @identity, id)
     end
   end
 end

@@ -64,6 +64,34 @@ class Nb::AppTest < Minitest::Test
     end
   end
 
+  def test_full_final_inbox_page
+    name = test_name
+    bout = Nb::Humans.new(test_pgsql).take(name).create.bouts.start(test_name)
+    10.times { |i| bout.post("fixture #{i}") }
+    login(name)
+    get("/b/#{bout.id}")
+    follow_redirect!
+    assert_predicate(last_response, :ok?)
+    assert_equal(10, last_response.body.scan(/fixture \d/).size)
+    refute_match(%r{>\s*next\s*</a>}, last_response.body)
+  end
+
+  def test_filtered_inbox_pages
+    name = test_name
+    bout = Nb::Humans.new(test_pgsql).take(name).create.bouts.start(test_name)
+    bout.post('unrelated')
+    4.times { |i| bout.post("match #{i}") }
+    login(name)
+    get('/inbox', q: 'match', limit: 2)
+    assert_predicate(last_response, :ok?)
+    assert_equal(2, last_response.body.scan(/match \d/).size)
+    assert_match(%r{>\s*next\s*</a>}, last_response.body)
+    get('/inbox', q: 'match', limit: 2, offset: 2)
+    assert_equal(2, last_response.body.scan(/match \d/).size)
+    assert_match(%r{>\s*prev\s*</a>}, last_response.body)
+    refute_match(%r{>\s*next\s*</a>}, last_response.body)
+  end
+
   def test_create_bout
     login
     post('/start', 'title=hello+world!')
