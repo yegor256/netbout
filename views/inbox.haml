@@ -54,8 +54,8 @@
       %button{type: 'submit', tabindex: 7}
         Invite
 
-- total = 0
-- current_human.search(query, offset, limit).each do |msg|
+- messages, more = current_human.search(query, offset, limit).page
+- messages.each do |msg|
   %p
     - if the_bout.nil?
       %a{href: iri.cut('/b').append(msg.bout.id)}= "##{msg.bout.id}"
@@ -80,16 +80,15 @@
         %input{name: 'name', type: 'text', required: true, size: 12, placeholder: 'Flag', id: "flags-#{msg.id}-name"}
         %button{type: 'submit'}
           Flag
-  - total += 1
 
 %p
   - if offset > 0
     %a{href: iri.over(offset: [offset - limit, 0].max)}
       prev
-  - if total == limit
+  - if more
     %a{href: iri.over(offset: offset + limit)}
       next
 
-- if total.zero?
+- if messages.empty?
   %p
     Inbox is empty.
