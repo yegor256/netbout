@@ -6,6 +6,7 @@
 require 'minitest/autorun'
 require_relative 'test__helper'
 require_relative '../objects/nb'
+require_relative '../objects/urror'
 require_relative '../objects/humans'
 require_relative '../objects/search'
 require_relative '../objects/query'
@@ -217,6 +218,17 @@ class Nb::SearchTest < Minitest::Test
     bout.tags.put('color', 'blue')
     assert_empty(search_ids(human, '(#color-)'))
     assert_equal([msg.id], search_ids(human, '(#color=blue)'))
+  end
+
+  def test_rejects_excessive_limit
+    human = Nb::Humans.new(test_pgsql).take(test_name).create
+    assert_empty(Nb::Search.new(test_pgsql, human, Nb::Query.new(''), 0, 1024).to_a)
+    [1025, 2000].each do |limit|
+      error = assert_raises(Nb::Urror) do
+        Nb::Search.new(test_pgsql, human, Nb::Query.new(''), 0, limit)
+      end
+      assert_equal("Limit can't be larger than 1024", error.message)
+    end
   end
 
   private
