@@ -14,8 +14,20 @@ class Nb::Telechats
     @pgsql = pgsql
   end
 
+  def add(chat, human)
+    @pgsql.exec('UPDATE human SET telechat = $1 WHERE identity = $2', [chat, human.identity])
+  end
+
+  def chat_of(human)
+    rows = @pgsql.exec('SELECT telechat FROM human WHERE identity = $1', [human.identity])
+    return nil if rows.empty? || rows[0]['telechat'].nil?
+    rows[0]['telechat'].to_i
+  end
+
   def identity_of(chat)
-    @pgsql.exec('SELECT identity FROM human WHERE telechat = $1', [chat])[0]['identity']
+    rows = @pgsql.exec('SELECT identity FROM human WHERE telechat = $1', [chat])
+    return nil if rows.empty?
+    rows[0]['identity']
   end
 
   def exists?(chat)
