@@ -147,6 +147,24 @@ class Nb::AppTest < Minitest::Test
     refute_nil(last_response.headers['X-Netbout-Bout'])
   end
 
+  def test_sql_rejects_non_admin
+    login
+    get('/sql')
+    assert_equal(302, last_response.status, last_response.body)
+    assert_equal('You are not allowed to see this', last_response.headers['X-Netbout-Flash'])
+    assert_match(%r{/inbox\z}, last_response.location)
+    refute_includes(last_response.body, 'NameError')
+  end
+
+  def test_inbox_rejects_large_limit
+    login
+    get('/inbox?limit=2000')
+    assert_equal(302, last_response.status, last_response.body)
+    assert_equal("Limit can't be larger than 1024", last_response.headers['X-Netbout-Flash'])
+    assert_match(%r{/inbox\z}, last_response.location)
+    refute_includes(last_response.body, 'NameError')
+  end
+
   private
 
   def login(name = test_name)

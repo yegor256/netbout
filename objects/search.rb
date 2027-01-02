@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: MIT
 
 require_relative 'nb'
+require_relative 'urror'
 
 # Search results.
 # Author:: Yegor Bugayenko (yegor256@gmail.com)
@@ -17,7 +18,7 @@ class Nb::Search
     raise 'Query is NULL' if query.nil?
     @query = query
     @offset = offset
-    raise Urror::Nb, 'Limit can\'t be larger than 1024' if limit > 1024
+    raise Nb::Urror, 'Limit can\'t be larger than 1024' if limit > 1024
     @limit = limit
   end
 
