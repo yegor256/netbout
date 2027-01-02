@@ -7,9 +7,12 @@ require 'telebot'
 require_relative '../objects/urror'
 
 get '/telegram' do
-  id = params[:id].to_i
-  telechats.add(id, current_human)
-  telepost("We identified you as [@#{current_human}](https://netbout.com/u/#{current_human}), thanks!")
+  human = current_human
+  raw = params[:id].to_s
+  raise Nb::Urror, 'Invalid Telegram chat ID' unless raw.match?(/\A-?[1-9]\d*\z/)
+  id = raw.to_i
+  telechats.add(id, human)
+  telepost("We identified you as [@#{human.identity}](https://netbout.com/u/#{human.identity}), thanks!")
   flash('/', "Your account linked with Telegram chat ##{id}, thanks!")
 end
 
@@ -23,9 +26,10 @@ def telebot
   @telebot ||= Telebot::Client.new(settings.config['telegram']['token'])
 end
 
-def telepost(msg, chat = telechats.chat_of(current_human), reply_markup: nil)
+def telepost(msg, chat = nil, reply_markup: nil)
   return unless settings.config['telegram']
-  telechats.posted(msg, chat)
+  chat ||= telechats.chat_of(current_human)
+  return if chat.nil?
   telebot.send_message(
     chat_id: chat,
     parse_mode: 'Markdown',
