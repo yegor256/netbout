@@ -116,4 +116,18 @@ class Nb::QueryTest < Minitest::Test
     assert_raises(Nb::Urror) { Nb::Query.new('($flag=value)').compile }
     assert_raises(Nb::Urror) { Nb::Query.new('(text+)').compile }
   end
+
+  def test_rejects_unclosed_groups
+    ['(bout=3', '(', '(bout=3 and', '(bout=3 or', '(bout=3 and ('].each do |q|
+      err = assert_raises(Nb::Urror) { Nb::Query.new(q).compile }
+      assert_equal("Missing ')' in '#{q}'", err.message)
+    end
+  end
+
+  def test_rejects_nested_unclosed_groups
+    ['((bout=3)', '((bout=3', '(bout=3 and (text=~hi)', '(bout=3 and (text=~hi or', '(( )'].each do |q|
+      err = assert_raises(Nb::Urror) { Nb::Query.new(q).compile }
+      assert_equal("Missing ')' in '#{q}'", err.message)
+    end
+  end
 end

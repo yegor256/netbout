@@ -59,6 +59,14 @@ class Nb::ApiTest < Minitest::Test
     assert_empty(json)
   end
 
+  def test_search_with_unclosed_group
+    test_user
+    get('/search?query=%28bout%3D3')
+    assert_equal(302, last_response.status, last_response.body)
+    assert_equal("Missing ')' in '(bout=3'", last_response.headers['X-Netbout-Flash'])
+    assert_match(%r{/inbox\z}, last_response.location)
+  end
+
   def test_bout
     human = test_user
     bout = human.bouts.start('hey, друг!')

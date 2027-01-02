@@ -385,11 +385,11 @@ class Nb::Query
       operands = []
       loop do
         at += 1
-        break if terms[at].kind == :CLOSE
+        break if terms.fetch(at) { raise Nb::Urror, "Missing ')' in '#{@text}'" }.kind == :CLOSE
         (operand, at1) = to_ast(terms, at)
         at = at1
         operands << operand
-        break if terms[at].kind == :CLOSE
+        break if terms.fetch(at) { raise Nb::Urror, "Missing ')' in '#{@text}'" }.kind == :CLOSE
         raise Nb::Urror, "Use brackets at #{at}: #{op} -> #{terms[at]}" if !op.nil? && op.kind != terms[at].kind
         op = terms[at]
       end
