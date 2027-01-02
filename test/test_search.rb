@@ -47,6 +47,31 @@ class Nb::SearchTest < Minitest::Test
     assert_equal(1, human.search(Nb::Query.new('(#color=blue and $small+)'), 0, 10).to_a.size)
   end
 
+  def test_conjoined_tags_match_the_same_bout
+    human = Nb::Humans.new(test_pgsql).take(test_name).create
+    bout = human.bouts.start(test_name)
+    bout.tags.put('alpha', 'red')
+    bout.tags.put('beta', 'blue')
+    msg = bout.post(test_name)
+    other = human.bouts.start(test_name)
+    other.tags.put('alpha', 'red')
+    other.post(test_name)
+    found = human.search(Nb::Query.new('(#alpha+ and #beta+)'), 0, 10).to_a
+    assert_equal([msg.id], found.map(&:id))
+    assert_empty(human.search(Nb::Query.new('(#alpha=blue)'), 0, 10).to_a)
+  end
+
+  def test_conjoined_flags_match_the_same_message
+    human = Nb::Humans.new(test_pgsql).take(test_name).create
+    bout = human.bouts.start(test_name)
+    msg = bout.post(test_name)
+    msg.flags.attach('alpha')
+    msg.flags.attach('beta')
+    bout.post(test_name).flags.attach('alpha')
+    found = human.search(Nb::Query.new('($alpha+ and $beta+)'), 0, 10).to_a
+    assert_equal([msg.id], found.map(&:id))
+  end
+
   def test_group_by_message
     human = Nb::Humans.new(test_pgsql).take(test_name).create
     bouts = human.bouts
