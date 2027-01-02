@@ -21,7 +21,7 @@ class Nb::Messages
   end
 
   def take(id)
-    raise MessageNotFound("The message ##{id} doesn't exist") unless exists?(id)
+    raise MessageNotFound, "The message ##{id} doesn't exist" unless exists?(id)
     require_relative 'message'
     Nb::Message.new(@pgsql, @human, id)
   end
